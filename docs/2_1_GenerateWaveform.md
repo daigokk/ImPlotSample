@@ -55,7 +55,7 @@
 	                double t = DT * i;
 	                double v = amplitude * sin(2 * PI * frequency * t + phase_deg / 180 * PI);
 	                v += ((double)rand() / RAND_MAX * 2 - 1) * noise;
-	                fprintf(fp, "%f, %f\n", t, v);
+	                fprintf(fp, "%e, %e\n", t, v);
 	            }
 	            fclose(fp);
 	            text = "Success.";
