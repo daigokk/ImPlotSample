@@ -164,3 +164,39 @@ void fft(const int size, const double dt, const double in_array[], double out_ar
         }
     }
     ```
+
+- Generate waveformに矩形波等の波形を作る機能を追加
+```cpp
+void _fft(std::vector<std::complex<double>>& a) {
+    int size = a.size();
+    if (size <= 1) return;
+
+    // 偶数・奇数に分割 配列のサイズが半分になる！！！
+    std::vector<std::complex<double>> even(size / 2), odd(size / 2);
+    for (int i = 0; i < size / 2; ++i) {
+        even[i] = a[i * 2];
+        odd[i] = a[i * 2 + 1];
+    }
+
+    // 再帰呼び出し
+    _fft(even);
+    _fft(odd);
+
+    // 合成: バラフライ演算
+    for (int k = 0; k < size / 2; ++k) {
+        std::complex<double> t = std::polar(1.0, -2 * PI * k / size) * odd[k];
+        a[k] = even[k] + t;
+        a[k + size / 2] = even[k] - t;
+    }
+}
+
+void fft(const int size, const double dt, const double in_array[], double out_array[], double freqs[]) {
+    std::vector<std::complex<double>> vec(in_array, in_array + size);
+    _fft(vec);
+    for (int i = 0; i < size; i++) {
+        freqs[i] = i / (dt * size);
+        out_array[i] = pow(pow(vec[i].real(), 2) + pow(vec[i].imag(), 2), 0.5) / size;
+        if (i != 0 || i != size / 2 - 1 || i != size - 1) out_array[i] *= 2; //最初、真ん中、及び、最後以外は2倍する。
+    }
+}
+```
