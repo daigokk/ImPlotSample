@@ -12,6 +12,13 @@
 #include "Gui.h"
 #include "Butterworth.h"
 
+#include "Commands.h"
+#define FILENAME_RAW "01_raw.csv"
+#define FILENAME_FFT "02_fft.csv"
+#define FILENAME_LPF "03_lpf.csv"
+#define FILENAME_BODE_GAIN "04_bode_gain.csv"
+#define FILENAME_BODE_PHASE "05_bode_phase.csv"
+
 #define PI acos(-1)
 #define SIZE 32768
 #define DT (0.1/SIZE)
@@ -50,18 +57,29 @@ int main() {
 // ウィンドウの定義
 void ShowWindow1(const char title[]) {
     static std::string text = "";
-    static double frequency = 10e3;
+    static double frequency = 100e3;
     static double amplitude = 1.0;
     static double phase_deg = 0.0;
-    static double noise = 0.0; // 追加
+    static double noize = 0.0; // 追加
+    static int func = 0;
     // ウィンドウ開始
     ImGui::SetNextWindowPos(ImVec2(0, 0), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(660 * Gui::monitorScale, 220 * Gui::monitorScale), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(660 * Gui::monitorScale, 240 * Gui::monitorScale), ImGuiCond_FirstUseEver);
     ImGui::Begin(title);
     /*** 描画したいImGuiのWidgetやImPlotのPlotをここに記述する ***/
+    ImGui::InputDouble("Frequency (Hz)", &frequency, 100.0, 1000.0, "%.1f");
+    ImGui::InputDouble("Amplitude (V)", &amplitude, 0.1, 1.0, "%.2f");
+    ImGui::InputDouble("Phase (Deg.)", &phase_deg, 0.1, 1.0, "%.2f");
+    ImGui::InputDouble("Noize (V)", &noize, 0.1, 1.0, "%.2f"); // 追加
     if (ImGui::Button("Save")) {
         // ボタンが押されたらここが実行される
-        text = "Success.";
+        // 波形データ生成
+        double times[SIZE] = { 0 }, waveform[SIZE] = { 0 };
+        /*** 適切なコードを入力 ***************************************/
+        
+
+
+        /*** ここまで *************************************************/
     }
     ImGui::SameLine();
     ImGui::Text(text.c_str());
