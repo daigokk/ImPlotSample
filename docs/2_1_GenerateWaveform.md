@@ -48,7 +48,7 @@
 	        // ボタンが押されたらここが実行される
 	        srand(time(NULL));
 	        FILE* fp;
-	        fp = fopen("raw.csv", "w");
+	        fp = fopen(FILENAME_RAW, "w");
 	        if (fp != nullptr) {
 	            fprintf(fp, "t (s), v (V)\n");
 	            for (int i = 0; i < SIZE; i++) {
@@ -84,7 +84,7 @@
 	    if (ImGui::Button("View")) {
 	        // ボタンが押されたらここが実行される
 	        FILE* fp;
-	        fp = fopen("raw.csv", "r");
+	        fp = fopen(FILENAME_RAW, "r");
 	        if (fp != nullptr) {
 	            char buf[256];
 	            fgets(buf, sizeof(buf), fp);  // 1行目はラベル(t (s), v (V))なので読み飛ばす
