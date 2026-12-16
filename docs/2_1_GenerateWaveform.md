@@ -112,6 +112,7 @@
 	```
 
 - Generate waveform windowに矩形波の作成機能を追加
+  
 	```cpp
  	void ShowWindow1(const char title[]) {
 	    static std::string text = "";
