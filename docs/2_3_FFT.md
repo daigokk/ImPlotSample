@@ -166,6 +166,7 @@ void fft(const int size, const double dt, const double in_array[], double out_ar
     ```
 
 ## [参考] Generate waveformに矩形波等の波形を作る機能を追加
+
     ```cpp
     void ShowWindow1(const char title[]) {
         static std::string text = "";
