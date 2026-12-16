@@ -23,6 +23,10 @@
 #define SIZE 32768
 #define DT (0.1/SIZE)
 
+#define N_TH 3
+#define N_FREQS 17
+#define FREQS 10,20,50,100,200,500,1e3,2e3,5e3,10e3,20e3,50e3,60e3,70e3,80e3,90e3,100e3
+
 // ImGuiのWindowの関数
 void ShowWindow1(const char title[]);
 
