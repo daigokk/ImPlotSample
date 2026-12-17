@@ -109,8 +109,22 @@
 	        char ret[256];
 	        viQueryf(scope, ":STATus:CONDition?\n", "%255t", &ret);
 	        int isState = std::atoi(ret);
+ 	        // 波形を取得しますた
 	        getWaveform(scope, 1, times, voltages[0]);
 	        getWaveform(scope, 2, times, voltages[1]);
+ 	        // 波形疎保存します
+	        FILE* fp;
+ 	        fp = fopen(FILENAME_RAW, "w");
+	        if (fp != nullptr) {
+ 				fprintf(fp, "t (s), v (V)\n");
+				for (int i = 0; i < times.size(); i++) {
+					fprintf(fp, "%e, %e, %e\n", times[i], voltages[0], voltages[1]);
+				}
+				fclose(fp);
+			}
+ 			else {
+				printf("File open error.\n");
+ 			}
 	        // 状態を元に戻します
 	        if (isState == 1) {
 		        viPrintf(scope, "STARt\n");
