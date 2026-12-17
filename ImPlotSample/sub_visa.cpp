@@ -16,23 +16,23 @@ ViSession vi_get_handle(char* visa_resource_name)
 	char ret[VISA_NUM_STRING];
 	if (rm == VI_NULL)
 	{
-		status = viOpenDefaultRM(&rm);	//1. VISA�̃n���h�����擾
+		status = viOpenDefaultRM(&rm);	//1. VISAのハンドルを取得
 		vi_checkError(status, __FILE__, __LINE__);
 	}
 	ViSession vi;
-	status = viOpen(rm, visa_resource_name, VI_NULL, VI_NULL, &vi); //2. �v����̃n���h�����擾
+	status = viOpen(rm, visa_resource_name, VI_NULL, VI_NULL, &vi); //2. 計測器のハンドルを取得
 	vi_checkError(status, __FILE__, __LINE__);
 	return vi;
 }
 
 void vi_close_handle(ViSession vi)
 {
-	viClose(vi);	// �v����̃n���h�����J��
+	viClose(vi);	// 計測器のハンドルを開放
 }
 
 void vi_close()
 {
-	viClose(rm);	// VISA�̃n���h�����J��
+	viClose(rm);	// VISAのハンドルを開放
 }
 
 void vi_checkError(ViStatus status, const char* filename, int line)
@@ -46,30 +46,30 @@ void vi_checkError(ViStatus status, const char* filename, int line)
 		printf("\a");
 		printf("--- VISA error code: %10d, File: %s, Line: %3d ---\n", status, filename, line);
 		printf(" %s\n", buffer);
-		printf("--- ����̃R�����g----------------------------------------------\n");
+		printf("--- 小坂のコメント----------------------------------------------\n");
 		switch (status)
 		{
 		case -1073807343: //viOpen error
-			printf(" �v���킪������Ȃ��Ƃ����Ӗ��̃G���[�ł��B\n");
-			printf(" VISA���\�[�X�����ԈႦ�Ă���Ƃ��̃G���[���o�܂��BNI MAX�̉�ʏ�ŕ\������郊�\�[�X�����R�s�[���Ďg���܂��傤�B\n");
-			printf(" �܂����A�v����̓d���������Ă��Ȃ��A�Ƃ������Ƃ͂���܂��񂩁H\n"); 
-			printf(" �������́A�v����Ǝ������g���Ă���PC��USB�P�[�u���Őڑ�����Ă��邩�m�F���Ă݂܂��傤�B\n");
-			printf(" �I�V���X�R�[�v(DLM2022)�̏ꍇ�AUSB�P�[�u����LAN�̃R�l�N�^�ɂ����Ă��܂��l���悭���܂��B\n");
+			printf(" 計測器が見つからないという意味のエラーです。\n");
+			printf(" VISAリソース名を間違えているとこのエラーが出ます。NI MAXの画面上で表示されるリソース名をコピーして使いましょう。\n");
+			printf(" まさか、計測器の電源が入っていない、ということはありませんか？\n"); 
+			printf(" もしくは、計測器と自分が使っているPCにUSBケーブルで接続されているか確認してみましょう。\n");
+			printf(" オシロスコープ(DLM2022)の場合、USBケーブルをLANのコネクタにさしてしまう人がよくいます。\n");
 			break;
 		case -1073807346: // 
-			printf(" �v����̃n���h�����擾�����ɒʐM���悤�Ƃ���Əo��G���[�ł��BviOpen�����s���Ă��Ȃ����A���s���Ă��܂��B\n");
-			printf(" viOpen�Ŏw�肷��VISA���\�[�X�����m�F���Ă��������BNI MAX�̉�ʏ�ŕ\������郊�\�[�X�����R�s�[���Ďg���܂��傤�B\n");
+			printf(" 計測器のハンドルを取得せずに通信しようとすると出るエラーです。viOpenを実行していないか、失敗しています。\n");
+			printf(" viOpenで指定するVISAリソース名を確認してください。NI MAXの画面上で表示されるリソース名をコピーして使いましょう。\n");
 			break;
 		case -1073807339: //Timeout
-			printf(" viScanf�����s�����ۂɌv���킩�瓚�����A���ė��Ȃ��������ɏo��G���[�ł��B\n");
-			printf(" ���O��viPrintf�ő������₢���킹�R�}���h(�Ō��?�����Ă���)���ԈႦ�Ă��邩�A�����Ă��Ȃ��\��������܂��B\n");
-			printf(" �₢���킹�R�}���h�𑗂��Ă��Ȃ��ꍇ�́AviScanf�̍s���폜���Ă��������B\n");
-			printf(" �₢���킹�R�}���h�𑗂�K�v������ꍇ�́A���O��viPrintf�̍s���m�F���Ă��������B\n");
+			printf(" viScanfを実行した際に計測器から答えが帰って来なかった時に出るエラーです。\n");
+			printf(" 直前にviPrintfで送った問い合わせコマンド(最後に?がついている)を間違えているか、送っていない可能性があります。\n");
+			printf(" 問い合わせコマンドを送っていない場合は、viScanfの行を削除してください。\n");
+			printf(" 問い合わせコマンドを送る必要がある場合は、直前のviPrintfの行を確認してください。\n");
 			break;
 		default:
-			printf(" ���������������A�������ԈႦ�Ă��܂��B\n");
-			printf(" �܂��A�ǂ̍s�ŏo�Ă���G���[�Ȃ̂����m�F���Ă��������B\n");
-			printf(" �\�[�X�R�[�h��10��ǂ�ł��킩��Ȃ���΁A������Ă�ł��������B�������ꏏ�ɍl���܂��傤�B\n");
+			printf(" 何かがおかしい、何かを間違えています。\n");
+			printf(" まず、どの行で出ているエラーなのかを確認してください。\n");
+			printf(" ソースコードを10回読んでもわからなければ、小坂を呼んでください。原因を一緒に考えましょう。\n");
 		}
 		printf("----------------------------------------------------------------\n");
 	}
@@ -90,7 +90,7 @@ int fg_get_error(ViSession vi)
 	if (atoi(status) != 0)
 	{
 		printf("--- Instrument Error code: %s --------------\n", status);
-		printf(" �t�@���N�V�����W�F�l���[�^(WF1973)�̎戵������(pp. 196-198)���Q�Ƃ��Č������������Ă��������B\n");
+		printf(" ファンクションジェネレータ(WF1973)の取扱説明書(pp. 196-198)を参照して原因を究明してください。\n");
 		printf("----------------------------------------------------------------\n");
 	}
 	return atoi(status);
@@ -118,7 +118,7 @@ int os_get_error(ViSession vi)
 	if (atoi(status) != 0)
 	{
 		printf("--- Instrument Error code: %s --------------\n", status);
-		printf(" �I�V���X�R�[�v(DLM2000)�̎戵������(�t�^2�G���[���b�Z�[�W)���Q�Ƃ��Č������������Ă��������B\n");
+		printf(" オシロスコープ(DLM2000)の取扱説明書(付録2エラーメッセージ)を参照して原因を究明してください。\n");
 		printf("----------------------------------------------------------------\n");
 	}
 	return atoi(status);
@@ -343,4 +343,97 @@ int os_save_Waveformsf(ViSession vi, const char* format, ...)
 	free(v1); v1 = NULL;
 	free(v2); v2 = NULL;
 	return 0;
+}
+
+ void getWaveform(const ViSession scope, const int ch, std::vector<double>& times, std::vector<double>& voltage) {
+	char ret[256];
+	// Scopeのバッファをクリアします
+	viClear(scope);
+	while (1) {
+		viQueryf(scope, ":STATus:ERRor?\n", "%255t", ret);
+		printf("Error Queue: %s\n", ret);
+		if (ret[0] == '0') break; // "0,\"No error\"" になったら終了
+	}
+	// 波形の長さを調べます
+	int length = 0;
+	length = 0;
+	viQueryf(scope, ":ACQuire:RLENgth?\n", "%s %d", ret, &length);
+	printf(":ACQuire:RLENgth %d\n", length);
+	voltage.resize(length);
+	times.resize(length);
+
+	// サンプリングレートを取得します
+	double sampleRate = 0;
+	viQueryf(scope, ":WAVeform:SRATe?\n", "%s %lf", ret, &sampleRate);
+	printf(":WAVeform:SRATe %f\n", sampleRate);
+	// トリガー位置を取得します
+	int trig_pos = 0;
+	viQueryf(scope, ":WAVeform:TRIGger?\n", "%s %d", ret, &trig_pos);
+	printf(":WAVeform:TRIGger %d", trig_pos);
+	for (int i = 0; i < length; i++) {
+		times[i] = (i - trig_pos) / sampleRate;
+	}
+
+	// 波形を止めます
+	viPrintf(scope, "STOP\n");
+	printf("STOP\n");
+
+	// 波形を読み取ります
+	viPrintf(scope, ":WAVeform:STARt 0\n");
+	printf(":WAVeform:STARt 0\n");
+	viPrintf(scope, ":WAVeform:END %d\n", length - 1);
+	printf(":WAVeform:END %d\n", length - 1);
+	viPrintf(scope, ":WAVeform:FORMat RBYTe\n");
+	printf(":WAVeform:FORMat RBYTe\n");
+	// chの波形を読み取ります
+	viPrintf(scope, ":WAVeform:TRACe %d\n", ch);
+	printf(":WAVeform:TRACe 1\n");
+	double position = 0;
+	viQueryf(scope, ":WAVeform:POSition?\n", "%s %lf", ret, &position);
+	printf(":WAVeform:POSition %f\n", position);
+	double range = 0;
+	viQueryf(scope, ":WAVeform:RANGe?\n", "%s %lf", ret, &range);
+	printf(":WAVeform:RANGe %f\n", range);
+	double offset = 0;
+	viQueryf(scope, ":WAVeform:OFFSet?\n", "%s %lf", ret, &offset);
+	printf(":WAVeform:OFFSet %f\n", offset);
+
+	while (1) {
+		viQueryf(scope, ":STATus:ERRor?\n", "%255t", ret);
+		printf("Error Queue: %s\n", ret);
+		if (ret[0] == '0') break; // "0,\"No error\"" になったら終了
+	}
+
+	viPrintf(scope, ":WAVeform:SEND?\n");
+	printf(":WAVeform:SEND?\n");
+
+	char c = 0;
+	viScanf(scope, "%c", &c);
+	if (c != '#') {
+		viQueryf(scope, ":STATus:ERRor?\n", "%255t", ret);
+		printf("%s", ret);
+		std::exit(EXIT_FAILURE);
+	}
+
+	viScanf(scope, "%c", &c);
+	if (!std::isdigit(c)) {
+		viQueryf(scope, ":STATus:ERRor?\n", "%255t", ret);
+		printf("%s", ret);
+		std::exit(EXIT_FAILURE);
+	}
+	int count = c - '0';
+	for (int i = 0; i < count; ++i) {
+		viScanf(scope, "%c", &c);
+		if (!std::isdigit(c)) {
+			viQueryf(scope, ":STATus:ERRor?\n", "%255t", ret);
+			printf("%s", ret);
+			std::exit(EXIT_FAILURE);
+		}
+	}
+
+	for (int i = 0; i < length; ++i) {
+		viScanf(scope, "%c", &c);
+		voltage[i] = range * (static_cast<unsigned char>(c) - position) / 25.0 + offset;
+	}
+	printf("Finish!\n");
 }
