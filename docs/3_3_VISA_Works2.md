@@ -109,7 +109,7 @@
 	        char ret[256];
 	        viQueryf(scope, ":STATus:CONDition?\n", "%255t", &ret);
 	        int isState = std::atoi(ret);
- 	        // 波形を取得しますた
+ 	        // 波形を取得します
 	        getWaveform(scope, 1, times, voltages[0]);
 	        getWaveform(scope, 2, times, voltages[1]);
  	        // 波形疎保存します
