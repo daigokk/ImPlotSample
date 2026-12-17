@@ -104,7 +104,7 @@
 	    ImGui::SameLine();
 	    static std::vector<double> times, voltages[2];
 	    if (ImGui::Button("Capture")) {
- 			/*** ここから *************************************************/
+	        /*** ここから *************************************************/
 			// 現在の状態(RunまたはStop)を調べます
 			char ret[256];
 			viQueryf(scope, ":STATus:CONDition?\n", "%255t", &ret);
