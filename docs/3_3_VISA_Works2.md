@@ -105,98 +105,8 @@
 	    static std::vector<double> times, voltages[2];
 	    if (ImGui::Button("Capture")) {
 			/*** ここから *************************************************/
-			char ret[256];
-			// Scopeのバッファをクリアします
-			viClear(scope);
-			while (1) {
-			    viQueryf(scope, ":STATus:ERRor?\n", "%255t", ret);
-			    printf("Error Queue: %s\n", ret);
-			    if (ret[0] == '0') break; // "0,\"No error\"" になったら終了
-			}
-			// 波形の長さを調べます
-			int length = 0;
-			length = 0;
-			viQueryf(scope, ":ACQuire:RLENgth?\n", "%s %d", ret, &length);
-			printf(":ACQuire:RLENgth %d\n", length);
-			voltages[0].resize(length);
-			voltages[1].resize(length);
-			times.resize(length);
-			
-			// サンプリングレートを取得します
-			double sampleRate = 0;
-			viQueryf(scope, ":WAVeform:SRATe?\n", "%s %lf", ret, &sampleRate);
-			printf(":WAVeform:SRATe %f\n", sampleRate);
-			// トリガー位置を取得します
-			int trig_pos = 0;
-			viQueryf(scope, ":WAVeform:TRIGger?\n", "%s %d", ret, &trig_pos);
-			printf(":WAVeform:TRIGger %d", trig_pos);
-			for (int i = 0; i < length; i++) {
-			    times[i] = (i - trig_pos) / sampleRate;
-			}
-			
-			// 波形を止めます
-			viPrintf(scope, "STOP\n");
-			printf("STOP\n");
-			
-			// 1chの波形を読み取ります
-			viPrintf(scope, ":WAVeform:TRACe 1\n");
-			printf(":WAVeform:TRACe 1\n");
-			// 波形を読み取ります
-			viPrintf(scope, ":WAVeform:STARt 0\n");
-			printf(":WAVeform:STARt 0\n");
-			viPrintf(scope, ":WAVeform:END %d\n", length - 1);
-			printf(":WAVeform:END %d\n", length - 1);
-			viPrintf(scope, ":WAVeform:FORMat RBYTe\n");
-			printf(":WAVeform:FORMat RBYTe\n");
-			
-			double position = 0;
-			viQueryf(scope, ":WAVeform:POSition?\n", "%s %lf", ret, &position);
-			printf(":WAVeform:POSition %f\n", position);
-			double range = 0;
-			viQueryf(scope, ":WAVeform:RANGe?\n", "%s %lf", ret, &range);
-			printf(":WAVeform:RANGe %f\n", range);
-			double offset = 0;
-			viQueryf(scope, ":WAVeform:OFFSet?\n", "%s %lf", ret, &offset);
-			printf(":WAVeform:OFFSet %f\n", offset);
-			
-			while (1) {
-			    viQueryf(scope, ":STATus:ERRor?\n", "%255t", ret);
-			    printf("Error Queue: %s\n", ret);
-			    if (ret[0] == '0') break; // "0,\"No error\"" になったら終了
-			}
-			// 波形送信開始命令！
-			viPrintf(scope, ":WAVeform:SEND?\n");
-			printf(":WAVeform:SEND?\n");
-			
-			// 最初に'#'が送られてきます
- 			char c = 0;
-			viScanf(scope, "%c", &c);
-			if (c != '#') {
-			    viQueryf(scope, ":STATus:ERRor?\n", "%255t", ret);
-			    printf("%s", ret);
-			    std::exit(EXIT_FAILURE);
-			}
-			
-			viScanf(scope, "%c", &c);
-			if (!std::isdigit(c)) {
-			    viQueryf(scope, ":STATus:ERRor?\n", "%255t", ret);
-			    printf("%s", ret);
-			    std::exit(EXIT_FAILURE);
-			}
-			int count = c - '0';
-			for (int i = 0; i < count; ++i) {
-			    viScanf(scope, "%c", &c);
-			    if (!std::isdigit(c)) {
-			        viQueryf(scope, ":STATus:ERRor?\n", "%255t", ret);
-			        printf("%s", ret);
-			        std::exit(EXIT_FAILURE);
-			    }
-			}
- 			// 受信した文字を電圧に変換します
-			for (int i = 0; i < length; ++i) {
-			    viScanf(scope, "%c", &c);
-			    voltages[0][i] = range * (static_cast<unsigned char>(c) - position) / 25.0 + offset;
-			}
+			getWaveform(scope, 1, times, voltages[0]);
+			getWaveform(scope, 2, times, voltages[1]);
 	        /*** ここまで *************************************************/
 	    }
 	    ImPlot::SetNextAxesToFit();
@@ -209,6 +119,98 @@
 	    }
 	    // ウィンドウ終了
 	    ImGui::End();
+	}
+
+	 void getWaveform(const ViSession scope, const int ch, std::vector<double>& times, std::vector<double>& voltage) {
+	    char ret[256];
+	    // Scopeのバッファをクリアします
+	    viClear(scope);
+	    while (1) {
+	        viQueryf(scope, ":STATus:ERRor?\n", "%255t", ret);
+	        printf("Error Queue: %s\n", ret);
+	        if (ret[0] == '0') break; // "0,\"No error\"" になったら終了
+	    }
+	    // 波形の長さを調べます
+	    int length = 0;
+	    length = 0;
+	    viQueryf(scope, ":ACQuire:RLENgth?\n", "%s %d", ret, &length);
+	    printf(":ACQuire:RLENgth %d\n", length);
+	    voltage.resize(length);
+	    times.resize(length);
+	
+	    // サンプリングレートを取得します
+	    double sampleRate = 0;
+	    viQueryf(scope, ":WAVeform:SRATe?\n", "%s %lf", ret, &sampleRate);
+	    printf(":WAVeform:SRATe %f\n", sampleRate);
+	    // トリガー位置を取得します
+	    int trig_pos = 0;
+	    viQueryf(scope, ":WAVeform:TRIGger?\n", "%s %d", ret, &trig_pos);
+	    printf(":WAVeform:TRIGger %d", trig_pos);
+	    for (int i = 0; i < length; i++) {
+	        times[i] = (i - trig_pos) / sampleRate;
+	    }
+	
+	    // 波形を止めます
+	    viPrintf(scope, "STOP\n");
+	    printf("STOP\n");
+	
+	    // 波形を読み取ります
+	    viPrintf(scope, ":WAVeform:STARt 0\n");
+	    printf(":WAVeform:STARt 0\n");
+	    viPrintf(scope, ":WAVeform:END %d\n", length - 1);
+	    printf(":WAVeform:END %d\n", length - 1);
+	    viPrintf(scope, ":WAVeform:FORMat RBYTe\n");
+	    printf(":WAVeform:FORMat RBYTe\n");
+	    // chの波形を読み取ります
+	    viPrintf(scope, ":WAVeform:TRACe %d\n", ch);
+	    printf(":WAVeform:TRACe 1\n");
+	    double position = 0;
+	    viQueryf(scope, ":WAVeform:POSition?\n", "%s %lf", ret, &position);
+	    printf(":WAVeform:POSition %f\n", position);
+	    double range = 0;
+	    viQueryf(scope, ":WAVeform:RANGe?\n", "%s %lf", ret, &range);
+	    printf(":WAVeform:RANGe %f\n", range);
+	    double offset = 0;
+	    viQueryf(scope, ":WAVeform:OFFSet?\n", "%s %lf", ret, &offset);
+	    printf(":WAVeform:OFFSet %f\n", offset);
+	
+	    while (1) {
+	        viQueryf(scope, ":STATus:ERRor?\n", "%255t", ret);
+	        printf("Error Queue: %s\n", ret);
+	        if (ret[0] == '0') break; // "0,\"No error\"" になったら終了
+	    }
+	
+	    viPrintf(scope, ":WAVeform:SEND?\n");
+	    printf(":WAVeform:SEND?\n");
+	
+	    char c = 0;
+	    viScanf(scope, "%c", &c);
+	    if (c != '#') {
+	        viQueryf(scope, ":STATus:ERRor?\n", "%255t", ret);
+	        printf("%s", ret);
+	        std::exit(EXIT_FAILURE);
+	    }
+	
+	    viScanf(scope, "%c", &c);
+	    if (!std::isdigit(c)) {
+	        viQueryf(scope, ":STATus:ERRor?\n", "%255t", ret);
+	        printf("%s", ret);
+	        std::exit(EXIT_FAILURE);
+	    }
+	    int count = c - '0';
+	    for (int i = 0; i < count; ++i) {
+	        viScanf(scope, "%c", &c);
+	        if (!std::isdigit(c)) {
+	            viQueryf(scope, ":STATus:ERRor?\n", "%255t", ret);
+	            printf("%s", ret);
+	            std::exit(EXIT_FAILURE);
+	        }
+	    }
+	
+	    for (int i = 0; i < length; ++i) {
+	        viScanf(scope, "%c", &c);
+	        voltage[i] = range * (static_cast<unsigned char>(c) - position) / 25.0 + offset;
+	    }
 	}
 	```
 
