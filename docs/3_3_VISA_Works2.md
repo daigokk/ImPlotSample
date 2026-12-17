@@ -219,6 +219,7 @@
 	        viScanf(scope, "%c", &c);
 	        voltage[i] = range * (static_cast<unsigned char>(c) - position) / 25.0 + offset;
 	    }
+	    printf("Finish!\n");
 	}
 	```
 
