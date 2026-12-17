@@ -104,9 +104,17 @@
 	    ImGui::SameLine();
 	    static std::vector<double> times, voltages[2];
 	    if (ImGui::Button("Capture")) {
-			/*** ここから *************************************************/
+ 			/*** ここから *************************************************/
+			// 現在の状態(RunまたはStop)を調べます
+			char ret[256];
+			viQueryf(scope, ":STATus:CONDition?\n", "%255t", &ret);
+			int isState = std::atoi(ret);
 			getWaveform(scope, 1, times, voltages[0]);
 			getWaveform(scope, 2, times, voltages[1]);
+			// 状態を元に戻します
+			if (isState == 1) {
+				viPrintf(scope, "STARt\n");
+			}
 	        /*** ここまで *************************************************/
 	    }
 	    ImPlot::SetNextAxesToFit();
